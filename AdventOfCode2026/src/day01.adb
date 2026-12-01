@@ -29,7 +29,7 @@ procedure Day01 is
    Lines : constant Advent.Containers.String_Vectors.Vector :=
      Advent.IO.Read_All_Lines (Ada.Command_Line.Argument (1));
 
-   Frequencies : Integer_Maps.Map := Integer_Maps.Empty (Lines.Length);
+   Frequencies : Integer_Maps.Map;
    Cursor      : Integer_Maps.Cursor;
    Inserted    : Boolean;
 
@@ -44,6 +44,7 @@ procedure Day01 is
      Advent.Containers.Integer_Vectors.Generic_Sorting ("<" => Less_By_Frequency);
 
 begin
+   Frequencies.Reserve_Capacity (Lines.Length);
    for Line of Lines loop
       Frequencies.Insert (Integer'Value (Line), 0, Cursor, Inserted);
       Integer_Maps.Update_Element (Frequencies, Cursor, Increment'Access);
