@@ -27,7 +27,7 @@ package Advent.Strings is
    function Starts_With (Source, Substr : String) return Boolean;
    function Ends_With (Source, Substr : String) return Boolean;
 
-   function Delete_Whitespace (Source : String) return String with
-     Post => Delete_Whitespace'Result'Length <= Source'Length;
+   function Delete_Whitespace (Source : String) return String
+   with Post => Delete_Whitespace'Result'Length <= Source'Length;
 
 end Advent.Strings;

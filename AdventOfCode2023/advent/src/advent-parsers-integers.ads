@@ -3,10 +3,8 @@ with Ada.Containers.Vectors;
 generic
    type Element_Type is range <>;
 
-   with package Element_Vectors is new Ada.Containers.Vectors (
-      Index_Type => <>,
-      Element_Type => Element_Type
-   );
+   with package Element_Vectors is new
+     Ada.Containers.Vectors (Index_Type => <>, Element_Type => Element_Type);
 package Advent.Parsers.Integers is
 
    pragma Preelaborate;

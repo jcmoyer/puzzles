@@ -32,8 +32,8 @@ package Advent.Intervals is
 
    function Overlaps (A, B : Interval) return Boolean;
 
-   function Merge (A, B : Interval) return Interval with
-     Pre => Overlaps (A, B);
+   function Merge (A, B : Interval) return Interval
+   with Pre => Overlaps (A, B);
 
    function Intersect (A, B : Interval) return Interval;
 
@@ -59,8 +59,8 @@ package Advent.Intervals is
    function Count (M : Multi_Interval) return Element_Type;
 
 private
-   package Interval_Vectors is new Ada.Containers.Vectors
-     (Index_Type => Positive, Element_Type => Interval);
+   package Interval_Vectors is new
+     Ada.Containers.Vectors (Index_Type => Positive, Element_Type => Interval);
    subtype Interval_Vector is Interval_Vectors.Vector;
 
    type Multi_Interval is record

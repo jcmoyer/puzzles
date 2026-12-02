@@ -24,8 +24,7 @@ package body Advent.Strings is
    end Slice_Empty;
 
    function Unbounded_Slice_Empty
-     (S : Unbounded_String; Low, High : Integer) return Unbounded_String
-   is
+     (S : Unbounded_String; Low, High : Integer) return Unbounded_String is
    begin
       if High < Low then
          return Ada.Strings.Unbounded.Null_Unbounded_String;
@@ -74,8 +73,7 @@ package body Advent.Strings is
    end Split;
 
    function Split
-     (S : Unbounded_String; Delims : String; Keep_Empty : Boolean := True) return String_Array
-   is
+     (S : Unbounded_String; Delims : String; Keep_Empty : Boolean := True) return String_Array is
    begin
       return Split (To_String (S), Delims, Keep_Empty);
    end Split;
@@ -140,7 +138,7 @@ package body Advent.Strings is
       for I in Source'Range loop
          if not Is_Space (Source (I)) then
             Result (Result'First + Length) := Source (I);
-            Length                         := Length + 1;
+            Length := Length + 1;
          end if;
       end loop;
       return Result (1 .. Length);

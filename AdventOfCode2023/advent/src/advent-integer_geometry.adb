@@ -7,9 +7,9 @@ package body Advent.Integer_Geometry is
 
    procedure Inflate (R : in out Rectangle; Delta_X, Delta_Y : Integer) is
    begin
-      R.Left   := R.Left - Delta_X;
-      R.Right  := R.Right + Delta_X;
-      R.Top    := R.Top + Delta_Y;
+      R.Left := R.Left - Delta_X;
+      R.Right := R.Right + Delta_X;
+      R.Top := R.Top + Delta_Y;
       R.Bottom := R.Bottom - Delta_Y;
    end Inflate;
 

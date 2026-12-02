@@ -1,6 +1,6 @@
-with Ada.Strings.Fixed;       use Ada.Strings.Fixed;
+with Ada.Strings.Fixed; use Ada.Strings.Fixed;
 with Ada.Strings;
-with Ada.Streams;             use Ada.Streams;
+with Ada.Streams;       use Ada.Streams;
 with Ada.Streams.Stream_IO;
 with Ada.Characters.Latin_1;
 with Ada.Text_IO;
@@ -53,7 +53,8 @@ package body Advent.IO is
       --
       --  The string returned by this function should always be valid since we
       --  never free the above buffer.
-      Result : String (1 .. Buffer'Length) with Address => Buffer.all'Address;
+      Result : String (1 .. Buffer'Length)
+      with Address => Buffer.all'Address;
    begin
       return Result;
    end Read_All_Text;
@@ -90,8 +91,8 @@ package body Advent.IO is
 
          declare
             --  Safety: See above note in Read_All_Text.
-            Line : String (1 .. Integer (Line_End - Line_Start + 1)) with
-              Address => Buffer (Line_Start)'Address;
+            Line : String (1 .. Integer (Line_End - Line_Start + 1))
+            with Address => Buffer (Line_Start)'Address;
          begin
             Result.Append (Line);
          end;
@@ -127,7 +128,7 @@ package body Advent.IO is
 
    function Image (M : Char_Matrix) return String is
       --  Add an additional column for each row to store a newline
-      Result_Length : constant Integer            := Rows (M) * Cols (M) + Rows (M);
+      Result_Length : constant Integer := Rows (M) * Cols (M) + Rows (M);
       Result        : String (1 .. Result_Length) := (others => Ada.Characters.Latin_1.LF);
 
       Line_Length : constant Integer := Cols (M) + 1;
@@ -155,7 +156,7 @@ package body Advent.IO is
 
    function In_Bounds (M : Char_Matrix; Index : IV.Vec2) return Boolean is
    begin
-      return Index (IV.X) in M'Range(1) and then Index (IV.Y) in M'Range(2);
+      return Index (IV.X) in M'Range (1) and then Index (IV.Y) in M'Range (2);
    end In_Bounds;
 
    function Element (M : Char_Matrix; Index : IV.Vec2) return Character is

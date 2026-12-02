@@ -5,28 +5,36 @@ package body Advent.Intervals is
    --  Interval
    ----------------------------------------------------------------------------
 
-   function "=" (A, B : Interval) return Boolean is (A.Min = B.Min and then A.Max = B.Max);
+   function "=" (A, B : Interval) return Boolean
+   is (A.Min = B.Min and then A.Max = B.Max);
 
-   function Image (R : Interval) return String is (R.Min'Image & ".." & R.Max'Image);
+   function Image (R : Interval) return String
+   is (R.Min'Image & ".." & R.Max'Image);
 
-   function Singleton (Value : Element_Type) return Interval is (Min => Value, Max => Value);
+   function Singleton (Value : Element_Type) return Interval
+   is (Min => Value, Max => Value);
 
-   function First (R : Interval) return Element_Type is (R.Min);
-   function Last (R : Interval) return Element_Type is (R.Max);
-   function Length (R : Interval) return Element_Type is (R.Max - R.Min + 1);
+   function First (R : Interval) return Element_Type
+   is (R.Min);
+   function Last (R : Interval) return Element_Type
+   is (R.Max);
+   function Length (R : Interval) return Element_Type
+   is (R.Max - R.Min + 1);
 
-   function Contains (R : Interval; Val : Element_Type) return Boolean is
-     (Val in First (R) .. Last (R));
+   function Contains (R : Interval; Val : Element_Type) return Boolean
+   is (Val in First (R) .. Last (R));
 
-   function Contains (R, Enclosed : Interval) return Boolean is
-     (Contains (R, Enclosed.Min) and then Contains (R, Enclosed.Max));
+   function Contains (R, Enclosed : Interval) return Boolean
+   is (Contains (R, Enclosed.Min) and then Contains (R, Enclosed.Max));
 
-   function Overlaps (A, B : Interval) return Boolean is
-     (Contains (A, First (B)) or else Contains (A, Last (B)) or else Contains (B, First (A))
-      or else Contains (B, Last (A)));
+   function Overlaps (A, B : Interval) return Boolean
+   is (Contains (A, First (B))
+       or else Contains (A, Last (B))
+       or else Contains (B, First (A))
+       or else Contains (B, Last (A)));
 
-   function Merge (A, B : Interval) return Interval is
-     (Min => Element_Type'Min (A.Min, B.Min), Max => Element_Type'Max (A.Max, B.Max));
+   function Merge (A, B : Interval) return Interval
+   is (Min => Element_Type'Min (A.Min, B.Min), Max => Element_Type'Max (A.Max, B.Max));
 
    function Intersect (A, B : Interval) return Interval is
    begin
@@ -63,7 +71,7 @@ package body Advent.Intervals is
    begin
       while M.Children.Length /= Last_Size loop
          Last_Size := M.Children.Length;
-         I         := M.Children.First_Index;
+         I := M.Children.First_Index;
          while I <= M.Children.Last_Index loop
             J := I + 1;
             while J <= M.Children.Last_Index loop
@@ -188,7 +196,7 @@ package body Advent.Intervals is
    function Contains (M : Multi_Interval; Value : Element_Type) return Boolean is
    begin
       for Child of M.Children loop
-         if Contains(Child, Value) then
+         if Contains (Child, Value) then
             return True;
          end if;
       end loop;

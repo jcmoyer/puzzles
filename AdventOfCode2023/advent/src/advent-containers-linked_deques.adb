@@ -2,7 +2,8 @@ with Ada.Unchecked_Deallocation;
 
 package body Advent.Containers.Linked_Deques is
 
-   function Length (D : Deque) return Natural is (D.Length);
+   function Length (D : Deque) return Natural
+   is (D.Length);
 
    function Capacity (D : Deque) return Natural is
       function List_Length (Start : Block_Ptr) return Natural is
@@ -25,13 +26,13 @@ package body Advent.Containers.Linked_Deques is
             if Ptr.Prev /= null then
                while Ptr /= null loop
                   Result := Result + 1;
-                  Ptr    := Ptr.Prev;
+                  Ptr := Ptr.Prev;
                end loop;
                return Result;
             elsif Ptr.Next /= null then
                while Ptr /= null loop
                   Result := Result + 1;
-                  Ptr    := Ptr.Next;
+                  Ptr := Ptr.Next;
                end loop;
                return Result;
             else
@@ -45,11 +46,14 @@ package body Advent.Containers.Linked_Deques is
       return (1 + Natural (Block_Index'Last)) * (List_Length (D.Left) + List_Length (D.Free_List));
    end Capacity;
 
-   function Empty (D : Deque) return Boolean is (D.Length = 0);
+   function Empty (D : Deque) return Boolean
+   is (D.Length = 0);
 
-   function Front (D : Deque) return Element_Type is (D.Left.Xs (D.Left_Index));
+   function Front (D : Deque) return Element_Type
+   is (D.Left.Xs (D.Left_Index));
 
-   function Back (D : Deque) return Element_Type is (D.Right.Xs (D.Right_Index));
+   function Back (D : Deque) return Element_Type
+   is (D.Right.Xs (D.Right_Index));
 
    procedure Move_To_Free_List (D : in out Deque; B : Block_Ptr) is
       Next_Free : constant Block_Ptr := D.Free_List;
@@ -64,8 +68,8 @@ package body Advent.Containers.Linked_Deques is
          B.Prev.Next := null;
       end if;
       --  Link this node onto the free list
-      B.Next      := (if Next_Free /= null then Next_Free else null);
-      B.Prev      := null;
+      B.Next := (if Next_Free /= null then Next_Free else null);
+      B.Prev := null;
       D.Free_List := B;
    end Move_To_Free_List;
 
@@ -83,22 +87,24 @@ package body Advent.Containers.Linked_Deques is
             B : constant Block_Ptr := D.Free_List;
          begin
             D.Free_List := B.Next;
-            B.Prev      := null;
-            B.Next      := null;
+            B.Prev := null;
+            B.Next := null;
             return B;
          end;
       end if;
    end New_Block;
 
-   overriding procedure Initialize (D : in out Deque) is
+   overriding
+   procedure Initialize (D : in out Deque) is
    begin
-      D.Left        := New_Block (D);
-      D.Right       := D.Left;
-      D.Left_Index  := 1;
+      D.Left := New_Block (D);
+      D.Right := D.Left;
+      D.Left_Index := 1;
       D.Right_Index := 0;
    end Initialize;
 
-   overriding procedure Finalize (D : in out Deque) is
+   overriding
+   procedure Finalize (D : in out Deque) is
       procedure Free is new Ada.Unchecked_Deallocation (Block, Block_Ptr);
 
       procedure Free_List_Elements (First : in out Block_Ptr) is
@@ -124,14 +130,14 @@ package body Advent.Containers.Linked_Deques is
    procedure Extend_Left (D : in out Deque; B : Block_Ptr) is
    begin
       pragma Assert (B.Prev = null);
-      B.Prev      := New_Block (D);
+      B.Prev := New_Block (D);
       B.Prev.Next := B;
    end Extend_Left;
 
    procedure Extend_Right (D : in out Deque; B : Block_Ptr) is
    begin
       pragma Assert (B.Next = null);
-      B.Next      := New_Block (D);
+      B.Next := New_Block (D);
       B.Next.Prev := B;
    end Extend_Right;
 
@@ -148,12 +154,12 @@ package body Advent.Containers.Linked_Deques is
          end if;
       end if;
       D.Left.Xs (D.Left_Index) := Value;
-      D.Length                 := D.Length + 1;
+      D.Length := D.Length + 1;
    end Push_Front;
 
    procedure Pop_Front (D : in out Deque; Value : out Element_Type) is
    begin
-      Value        := D.Left.Xs (D.Left_Index);
+      Value := D.Left.Xs (D.Left_Index);
       D.Left_Index := D.Left_Index + 1;
       if D.Left_Index = Block_Index'First then
          if D.Left = D.Right then
@@ -184,12 +190,12 @@ package body Advent.Containers.Linked_Deques is
          end if;
       end if;
       D.Right.Xs (D.Right_Index) := Value;
-      D.Length                   := D.Length + 1;
+      D.Length := D.Length + 1;
    end Push_Back;
 
    procedure Pop_Back (D : in out Deque; Value : out Element_Type) is
    begin
-      Value         := D.Right.Xs (D.Right_Index);
+      Value := D.Right.Xs (D.Right_Index);
       D.Right_Index := D.Right_Index - 1;
       if D.Right_Index = Block_Index'Last then
          if D.Left = D.Right then
@@ -213,7 +219,7 @@ package body Advent.Containers.Linked_Deques is
       while D.Left /= D.Right loop
          Move_To_Free_List (D, D.Left);
       end loop;
-      D.Left_Index  := 1;
+      D.Left_Index := 1;
       D.Right_Index := 0;
    end Clear;
 

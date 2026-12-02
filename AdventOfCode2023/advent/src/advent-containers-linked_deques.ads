@@ -31,29 +31,29 @@ package Advent.Containers.Linked_Deques is
 
    function Capacity (D : Deque) return Natural;
 
-   function Empty (D : Deque) return Boolean with
-     Post => Empty'Result = (D.Length = 0);
+   function Empty (D : Deque) return Boolean
+   with Post => Empty'Result = (D.Length = 0);
 
-   function Front (D : Deque) return Element_Type with
-     Pre => not D.Empty;
+   function Front (D : Deque) return Element_Type
+   with Pre => not D.Empty;
 
-   function Back (D : Deque) return Element_Type with
-     Pre => not D.Empty;
+   function Back (D : Deque) return Element_Type
+   with Pre => not D.Empty;
 
-   procedure Clear (D : in out Deque) with
-     Post => D.Empty;
+   procedure Clear (D : in out Deque)
+   with Post => D.Empty;
 
-   procedure Push_Front (D : in out Deque; Value : Element_Type) with
-     Post => D.Length = D.Length'Old + 1 and D.Front = Value;
+   procedure Push_Front (D : in out Deque; Value : Element_Type)
+   with Post => D.Length = D.Length'Old + 1 and D.Front = Value;
 
-   procedure Pop_Front (D : in out Deque; Value : out Element_Type) with
-     Pre => not D.Empty, Post => D.Length = D.Length'Old - 1 and Value = D.Front'Old;
+   procedure Pop_Front (D : in out Deque; Value : out Element_Type)
+   with Pre => not D.Empty, Post => D.Length = D.Length'Old - 1 and Value = D.Front'Old;
 
-   procedure Push_Back (D : in out Deque; Value : Element_Type) with
-     Post => D.Length = D.Length'Old + 1 and D.Back = Value;
+   procedure Push_Back (D : in out Deque; Value : Element_Type)
+   with Post => D.Length = D.Length'Old + 1 and D.Back = Value;
 
-   procedure Pop_Back (D : in out Deque; Value : out Element_Type) with
-     Pre => not D.Empty, Post => D.Length = D.Length'Old - 1 and Value = D.Back'Old;
+   procedure Pop_Back (D : in out Deque; Value : out Element_Type)
+   with Pre => not D.Empty, Post => D.Length = D.Length'Old - 1 and Value = D.Back'Old;
 
 private
 
@@ -69,14 +69,16 @@ private
    end record;
 
    type Deque is new Ada.Finalization.Limited_Controlled with record
-      Left, Right : Block_Ptr   := null;
-      Length      : Natural     := 0;
+      Left, Right : Block_Ptr := null;
+      Length      : Natural := 0;
       Left_Index  : Block_Index := 1;
       Right_Index : Block_Index := 0;
-      Free_List   : Block_Ptr   := null;
+      Free_List   : Block_Ptr := null;
    end record;
 
-   overriding procedure Initialize (D : in out Deque);
-   overriding procedure Finalize (D : in out Deque);
+   overriding
+   procedure Initialize (D : in out Deque);
+   overriding
+   procedure Finalize (D : in out Deque);
 
 end Advent.Containers.Linked_Deques;

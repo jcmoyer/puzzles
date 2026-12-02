@@ -2,11 +2,14 @@ with Ada.Unchecked_Deallocation;
 
 package body Advent.Containers.Priority_Queues is
 
-   function Length (Q : Queue) return Natural is (Q.Length);
+   function Length (Q : Queue) return Natural
+   is (Q.Length);
 
-   function Capacity (Q : Queue) return Natural is (Q.Capacity);
+   function Capacity (Q : Queue) return Natural
+   is (Q.Capacity);
 
-   function Peek (Q : Queue) return Element_Type is (Q.Elements.Xs (Q.First));
+   function Peek (Q : Queue) return Element_Type
+   is (Q.Elements.Xs (Q.First));
 
    procedure Reserve (Q : in out Queue; Requested_Capacity : Natural) is
       procedure Free is new Ada.Unchecked_Deallocation (Element_Array_Type, Element_Array_Ptr);
@@ -33,7 +36,7 @@ package body Advent.Containers.Priority_Queues is
    begin
       Free (Q.Elements);
       Q.Capacity := 0;
-      Q.Length   := 0;
+      Q.Length := 0;
    end Release;
 
    procedure Clear (Q : in out Queue) is
@@ -56,16 +59,16 @@ package body Advent.Containers.Priority_Queues is
    procedure Enqueue (Q : in out Queue; Value : Element_Type) is
    begin
       Reserve (Q, Q.Length + 1);
-      Q.Length                 := Q.Length + 1;
+      Q.Length := Q.Length + 1;
       Q.Elements.Xs (Last (Q)) := Value;
       Sift_Up (Q, Last (Q));
    end Enqueue;
 
    procedure Dequeue (Q : in out Queue; Value : out Element_Type) is
    begin
-      Value                     := Q.Elements.Xs (First (Q));
+      Value := Q.Elements.Xs (First (Q));
       Q.Elements.Xs (First (Q)) := Q.Elements.Xs (Last (Q));
-      Q.Length                  := Q.Length - 1;
+      Q.Length := Q.Length - 1;
       Sift_Down (Q, First (Q));
    end Dequeue;
 
@@ -85,7 +88,7 @@ package body Advent.Containers.Priority_Queues is
          declare
             Left_Child  : constant Queue_Index := Left (Pos);
             Right_Child : constant Queue_Index := Right (Pos);
-            Min         : Queue_Index          := Pos;
+            Min         : Queue_Index := Pos;
          begin
             if Left_Child <= Q.Length and then (Q.Elements.Xs (Left_Child) < Q.Elements.Xs (Min))
             then

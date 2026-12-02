@@ -2,15 +2,7 @@ package Advent.Directions is
 
    pragma Pure;
 
-   type Direction is
-     (North,
-      East,
-      South,
-      West,
-      North_East,
-      South_East,
-      South_West,
-      North_West);
+   type Direction is (North, East, South, West, North_East, South_East, South_West, North_West);
 
    subtype Cardinal_Direction is Direction range North .. West;
 

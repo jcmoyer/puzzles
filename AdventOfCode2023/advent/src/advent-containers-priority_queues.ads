@@ -15,8 +15,7 @@ package Advent.Containers.Priority_Queues is
 
    subtype Queue_Index is Natural;
 
-   type Queue is tagged limited private with
-     Type_Invariant => Queue.Length <= Queue.Capacity;
+   type Queue is tagged limited private with Type_Invariant => Queue.Length <= Queue.Capacity;
 
    --  Returns the number of elements currently queued.
    function Length (Q : Queue) return Natural;
@@ -27,30 +26,30 @@ package Advent.Containers.Priority_Queues is
 
    --  Returns the next element in the queue without removing it from the
    --  queue.
-   function Peek (Q : Queue) return Element_Type with
-     Pre => Q.Length > 0;
+   function Peek (Q : Queue) return Element_Type
+   with Pre => Q.Length > 0;
 
    --  Inserts `Value` into the queue `Q`. This function will allocate if
    --  Q.Length = Q.Capacity.
-   procedure Enqueue (Q : in out Queue; Value : Element_Type) with
-     Post => Q.Length = Q.Length'Old + 1 and Q.Capacity >= Q.Capacity'Old;
+   procedure Enqueue (Q : in out Queue; Value : Element_Type)
+   with Post => Q.Length = Q.Length'Old + 1 and Q.Capacity >= Q.Capacity'Old;
 
    --  Removes the next item with the highest priority from the queue.
-   procedure Dequeue (Q : in out Queue; Value : out Element_Type) with
-     Pre => Q.Length > 0, Post => Q.Capacity = Q.Capacity'Old and Value = Q.Peek'Old;
+   procedure Dequeue (Q : in out Queue; Value : out Element_Type)
+   with Pre => Q.Length > 0, Post => Q.Capacity = Q.Capacity'Old and Value = Q.Peek'Old;
 
    --  Allocates enough space for at least `Requested_Capacity` elements. The
    --  new capacity may be more than requested.
-   procedure Reserve (Q : in out Queue; Requested_Capacity : Natural) with
-     Post => Q.Capacity >= Requested_Capacity;
+   procedure Reserve (Q : in out Queue; Requested_Capacity : Natural)
+   with Post => Q.Capacity >= Requested_Capacity;
 
    --  Releases allocated memory and returns the queue to an empty state.
-   procedure Release (Q : in out Queue) with
-     Post => Q.Length = 0 and Q.Capacity = 0;
+   procedure Release (Q : in out Queue)
+   with Post => Q.Length = 0 and Q.Capacity = 0;
 
    --  Returns the queue to an empty state but retains allocated memory.
-   procedure Clear (Q : in out Queue) with
-     Post => Q.Length = 0 and Q.Capacity = Q.Capacity'Old;
+   procedure Clear (Q : in out Queue)
+   with Post => Q.Length = 0 and Q.Capacity = Q.Capacity'Old;
 
 private
 
@@ -68,26 +67,33 @@ private
 
    type Queue is new Ada.Finalization.Limited_Controlled with record
       Elements : Element_Array_Ptr := null;
-      Capacity : Natural           := 0;
-      Length   : Natural           := 0;
+      Capacity : Natural := 0;
+      Length   : Natural := 0;
    end record;
 
-   overriding procedure Initialize (Q : in out Queue) is null;
-   overriding procedure Finalize (Q : in out Queue) renames Release;
+   overriding
+   procedure Initialize (Q : in out Queue) is null;
+   overriding
+   procedure Finalize (Q : in out Queue) renames Release;
 
-   function Parent (Index : Queue_Index) return Queue_Index is (Index / 2);
+   function Parent (Index : Queue_Index) return Queue_Index
+   is (Index / 2);
    pragma Inline (Parent);
 
-   function Left (Index : Queue_Index) return Queue_Index is (2 * Index);
+   function Left (Index : Queue_Index) return Queue_Index
+   is (2 * Index);
    pragma Inline (Left);
 
-   function Right (Index : Queue_Index) return Queue_Index is (2 * Index + 1);
+   function Right (Index : Queue_Index) return Queue_Index
+   is (2 * Index + 1);
    pragma Inline (Right);
 
-   function First (Q : Queue) return Queue_Index is (1);
+   function First (Q : Queue) return Queue_Index
+   is (1);
    pragma Inline (First);
 
-   function Last (Q : Queue) return Queue_Index is (Q.Length);
+   function Last (Q : Queue) return Queue_Index
+   is (Q.Length);
    pragma Inline (Last);
 
    procedure Sift_Up (Q : in out Queue; Where : Queue_Index);
