@@ -38,27 +38,12 @@ procedure Day03 is
         Equivalent_Elements => "=",
         "="                 => "=");
 
-   function Lexicographic_Less (A, B : Vec2) return Boolean is
-   begin
-      if A (X) /= B (X) then
-         return A (X) < B (X);
-      else
-         return A (Y) < B (Y);
-      end if;
-   end Lexicographic_Less;
-
    procedure Sort is new
      Ada.Containers.Generic_Array_Sort
        (Index_Type   => Positive,
         Element_Type => Vec2,
         Array_Type   => Vec2_Array,
         "<"          => Lexicographic_Less);
-
-   function Rotate_Right (V : Vec2) return Vec2
-   is (Vec2'(V (Y), -V (X)));
-
-   function Is_Straight (V : Vec2) return Boolean
-   is ((V (X) = 0 and then V (Y) /= 0) or else (V (Y) = 0 and then V (X) /= 0));
 
    function Count_Rects
      (Trees : Vec2_Vectors.Vector; Tree_Set : Vec2_Sets.Set; Allow_Rotation : Boolean)
@@ -72,7 +57,7 @@ procedure Day03 is
          Pos : Vec2 := From;
          Ref : Vec2 := To - From;
       begin
-         if not (Allow_Rotation or else Is_Straight (Ref)) then
+         if not (Allow_Rotation or else Is_Axis_Aligned (Ref)) then
             return False;
          end if;
          for K in 1 .. 4 loop
@@ -81,7 +66,7 @@ procedure Day03 is
             end if;
             Pos := Pos + Ref;
             Considered (K) := Pos;
-            Ref := Rotate_Right (Ref);
+            Ref := Rotate_CW_90 (Ref);
          end loop;
          return True;
       end Find_Corners;

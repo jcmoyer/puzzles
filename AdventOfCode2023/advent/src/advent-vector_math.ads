@@ -56,6 +56,24 @@ package Advent.Vector_Math is
    function Fill (X : Element_Type) return Vec2
    is ((X, X));
 
+   function Rotate_CW_90 (A : Vec2) return Vec2
+   is ((A (Y), -A (X)));
+
+   function Rotate_CCW_90 (A : Vec2) return Vec2
+   is ((-A (Y), A (X)));
+
+   function Is_Horizontal (A : Vec2) return Boolean
+   is (A (Y) = 0 and then A (X) /= 0);
+
+   function Is_Vertical (A : Vec2) return Boolean
+   is (A (X) = 0 and then A (Y) /= 0);
+
+   function Is_Axis_Aligned (A : Vec2) return Boolean
+   is (Is_Horizontal (A) or else Is_Vertical (A));
+
+   function Lexicographic_Less (A, B : Vec2) return Boolean
+   is (if A (X) /= B (X) then A (X) < B (X) else A (Y) < B (Y));
+
    --  Teschner, Matthias & Heidelberger, Bruno & Müller, Matthias &
    --  Pomeranets, Danat & Gross, Markus. (2003). Optimized Spatial Hashing for
    --  Collision Detection of Deformable Objects. VMV’03: Proceedings of the
