@@ -73,7 +73,7 @@ procedure Day05 is
          V := V / 8;
          I := I - 1;
       end loop;
-      return Trim (S, Left);
+      return S;
    end Octal;
 
    function Octal (N : Natural) return Natural is
