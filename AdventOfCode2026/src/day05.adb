@@ -16,6 +16,9 @@ procedure Day05 is
 
    type Digit is range 0 .. 9;
 
+   function To_Digit (C : Character) return Digit
+   is (Digit (Character'Pos (C) - Character'Pos ('0')));
+
    function To_Character (D : Digit) return Character
    is (Character'Val (Character'Pos ('0') + D));
 
@@ -28,10 +31,10 @@ procedure Day05 is
             Replace_From, Replace_To : Digit;
 
          when Multiply =>
-            Multiply_By : Digit;
+            Multiply_By : Natural;
 
          when Divide =>
-            Divide_By : Digit;
+            Divide_By : Natural;
 
          when Invalid | Backspace | Octal =>
             null;
@@ -101,10 +104,10 @@ procedure Day05 is
             end;
 
          when Multiply  =>
-            New_State.Value := State.Value * Natural (B.Multiply_By);
+            New_State.Value := State.Value * B.Multiply_By;
 
          when Divide    =>
-            New_State.Value := State.Value / Natural (B.Divide_By);
+            New_State.Value := State.Value / B.Divide_By;
 
          when Backspace =>
             New_State.Value := State.Value / 10;
@@ -206,9 +209,19 @@ procedure Day05 is
 
       procedure Parse_Digit (D : out Digit) is
       begin
-         D := Digit (Character'Pos (Current) - Character'Pos ('0'));
+         D := To_Digit (Current);
          Next;
       end Parse_Digit;
+
+      procedure Parse_Natural (N : out Natural) is
+         D : Digit;
+      begin
+         N := 0;
+         while Is_Digit (Current) loop
+            Parse_Digit (D);
+            N := N * 10 + Natural (D);
+         end loop;
+      end Parse_Natural;
 
       procedure Parse_Leading_Number is
          Leading  : Digit;
@@ -232,19 +245,19 @@ procedure Day05 is
       end Parse_Leading_Number;
 
       procedure Parse_Multiply is
-         D : Digit;
+         N : Natural;
       begin
          Check ('*');
-         Parse_Digit (D);
-         Result := Button'(Op => Multiply, Multiply_By => D);
+         Parse_Natural (N);
+         Result := Button'(Op => Multiply, Multiply_By => N);
       end Parse_Multiply;
 
       procedure Parse_Divide is
-         D : Digit;
+         N : Natural;
       begin
          Check ('/');
-         Parse_Digit (D);
-         Result := Button'(Op => Divide, Divide_By => D);
+         Parse_Natural (N);
+         Result := Button'(Op => Divide, Divide_By => N);
       end Parse_Divide;
 
       procedure Parse_Text_Button is
