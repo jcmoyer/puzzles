@@ -5,8 +5,6 @@ with Ada.Command_Line;
 with Ada.Characters.Handling; use Ada.Characters.Handling;
 with Ada.Containers.Vectors;
 with Ada.Strings.Fixed;       use Ada.Strings.Fixed;
-with Ada.Strings.Maps;        use Ada.Strings.Maps;
-with Ada.Strings;             use Ada.Strings;
 with Ada.Containers.Hashed_Sets;
 
 procedure Day05 is
@@ -18,9 +16,6 @@ procedure Day05 is
 
    function To_Digit (C : Character) return Digit
    is (Digit (Character'Pos (C) - Character'Pos ('0')));
-
-   function To_Character (D : Digit) return Character
-   is (Character'Val (Character'Pos ('0') + D));
 
    type Button (Op : Button_Op := Invalid) is record
       case Op is
@@ -82,6 +77,28 @@ procedure Day05 is
       return Natural'Value (S);
    end Octal;
 
+   function Replace_Digits (N : Natural; From, To : Digit) return Natural is
+      K : Natural := N;
+      P : Natural := 1;
+      D : Natural := 0;
+      R : Natural := 0;
+   begin
+      if K = 0 and then From = 0 then
+         return Natural (To);
+      end if;
+      while K /= 0 loop
+         D := K rem 10;
+         if Digit (D) = From then
+            R := R + P * Natural (To);
+         else
+            R := R + P * D;
+         end if;
+         P := P * 10;
+         K := K / 10;
+      end loop;
+      return R;
+   end Replace_Digits;
+
    function Apply_Button (State : Search_State; B : Button) return Search_State is
       New_State : Search_State;
    begin
@@ -94,14 +111,7 @@ procedure Day05 is
             New_State.Value := State.Value * 10 + Natural (B.Append_Digit);
 
          when Replace   =>
-            declare
-               S       : String := State.Value'Image;
-               Mapping : constant Character_Mapping :=
-                 To_Mapping ("" & To_Character (B.Replace_From), "" & To_Character (B.Replace_To));
-            begin
-               Translate (S, Mapping);
-               New_State.Value := Natural'Value (Trim (S, Left));
-            end;
+            New_State.Value := Replace_Digits (State.Value, B.Replace_From, B.Replace_To);
 
          when Multiply  =>
             New_State.Value := State.Value * B.Multiply_By;
