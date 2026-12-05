@@ -4,7 +4,6 @@ with Advent.Strings;          use Advent.Strings;
 with Ada.Command_Line;
 with Ada.Characters.Handling; use Ada.Characters.Handling;
 with Ada.Containers.Vectors;
-with Ada.Strings.Fixed;       use Ada.Strings.Fixed;
 with Ada.Containers.Hashed_Sets;
 
 procedure Day05 is
@@ -58,23 +57,19 @@ procedure Day05 is
         Equivalent_Elements => "=",
         "="                 => "=");
 
-   function Octal (N : Natural) return String is
-      S : String (1 .. 16) := (others => '0');
-      I : Natural := S'Last;
-      V : Natural := N;
-   begin
-      while V > 0 loop
-         S (I) := Character'Val (Character'Pos ('0') + (V rem 8));
-         V := V / 8;
-         I := I - 1;
-      end loop;
-      return S;
-   end Octal;
-
    function Octal (N : Natural) return Natural is
-      S : constant String := Octal (N);
+      K : Natural := N;
+      P : Natural := 1;
+      D : Natural := 0;
+      R : Natural := 0;
    begin
-      return Natural'Value (S);
+      while K /= 0 loop
+         D := K rem 8;
+         R := R + P * D;
+         P := P * 10;
+         K := K / 8;
+      end loop;
+      return R;
    end Octal;
 
    function Replace_Digits (N : Natural; From, To : Digit) return Natural is
