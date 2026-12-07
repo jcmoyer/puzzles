@@ -2,10 +2,10 @@
 
 ```
 # Debug:
-$ gprbuild -j0
+$ gprbuild -j0 -largs -lz3
 
 # Release (for benchmarking):
-$ gprbuild -XBuild=Release -j0
+$ gprbuild -XBuild=Release -j0 -largs -lz3
 ```
 
 ### Testing
