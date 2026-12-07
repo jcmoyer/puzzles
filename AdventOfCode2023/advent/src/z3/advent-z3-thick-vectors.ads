@@ -32,6 +32,10 @@ package Advent.Z3.Thick.Vectors is
    --  may then be constrained by the caller.
    function Consts (Ctx : aliased in out Context; Name : String; Count : Natural) return Vector;
 
+   --  Like Consts, but the elements will have sort Real.
+   function Real_Consts
+     (Ctx : aliased in out Context; Name : String; Count : Natural) return Vector;
+
    --  Returns a Vector whose values are all 0 with sort [TODO: only int]
    function Zeroes (Ctx : aliased in out Context; Count : Natural) return Vector;
 
@@ -66,6 +70,8 @@ package Advent.Z3.Thick.Vectors is
 
    function "*" (A : Vector; B : Ast) return Vector;
    function "*" (A : Ast; B : Vector) return Vector;
+
+   function "/" (A : Vector; B : Ast) return Vector;
 
    --  TODO: do we want to return vector of bool or an ast representing AND over that vector?
    function "=" (A, B : Vector) return Ast

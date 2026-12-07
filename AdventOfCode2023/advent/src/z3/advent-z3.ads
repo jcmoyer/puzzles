@@ -64,6 +64,9 @@ package Advent.Z3 is
    function Z3_mk_int_sort (c : Z3_context) return Z3_sort
    with Convention => C, Import => True, External_Name => "Z3_mk_int_sort";
 
+   function Z3_mk_real_sort (c : Z3_context) return Z3_sort
+   with Convention => C, Import => True, External_Name => "Z3_mk_real_sort";
+
    function Z3_mk_bool_sort (c : Z3_context) return Z3_sort
    with Convention => C, Import => True, External_Name => "Z3_mk_bool_sort";
 
@@ -170,6 +173,9 @@ package Advent.Z3 is
 
    function Z3_mk_mul (c : Z3_context; num_args : unsigned; args : Z3_ast_array_ptr) return Z3_ast
    with Convention => C, Import => True, External_Name => "Z3_mk_mul";
+
+   function Z3_mk_div (c : Z3_context; arg1, arg2 : Z3_ast) return Z3_ast
+   with Convention => C, Import => True, External_Name => "Z3_mk_div";
 
    procedure Z3_solver_assert (c : Z3_context; s : Z3_solver; a : Z3_ast)
    with Convention => C, Import => True, External_Name => "Z3_solver_assert";

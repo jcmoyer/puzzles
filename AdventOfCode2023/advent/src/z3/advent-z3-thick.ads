@@ -26,6 +26,8 @@ package Advent.Z3.Thick is
    function Int (Ctx : Context; Name : String) return Ast;
    function Int (Ctx : Context; Value : Integer) return Ast;
 
+   function Real (Ctx : Context; Name : String) return Ast;
+
    function Is_Bool_Sort (A : Ast) return Boolean;
 
    --  Wraps Z3_mk_bv_sort
@@ -66,6 +68,10 @@ package Advent.Z3.Thick is
    --  Wraps Z3_mk_mul
    function Mul (Args : Ast_Array) return Ast;
    function "*" (A, B : Ast) return Ast;
+
+   --  Wraps Z3_mk_div
+   function Div (A, B : Ast) return Ast;
+   function "/" (A, B : Ast) return Ast;
 
    --  When A and B are boolean sort, returns `A logical and B`
    --  When A and B are bv sort, returns `A bitwise and B`

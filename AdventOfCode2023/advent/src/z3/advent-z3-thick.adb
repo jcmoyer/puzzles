@@ -41,6 +41,17 @@ package body Advent.Z3.Thick is
          Raw => Z3_mk_int (Ctx.Raw, Interfaces.C.int (Value), Sort));
    end Int;
 
+   function Real (Ctx : Context; Name : String) return Ast is
+      C_Name : constant Z3_string := To_C (Name);
+
+      Sort : Z3_sort;
+      Sym  : Z3_symbol;
+   begin
+      Sort := Z3_mk_real_sort (Ctx.Raw);
+      Sym := Z3_mk_string_symbol (Ctx.Raw, C_Name);
+      return (Ctx => Ctx'Unrestricted_Access, Raw => Z3_mk_const (Ctx.Raw, Sym, Sort));
+   end Real;
+
    function BV (Ctx : Context; Name : String; Size : Positive) return Ast is
       C_Name : constant Z3_string := To_C (Name);
       Sort   : Z3_sort;
@@ -152,6 +163,21 @@ package body Advent.Z3.Thick is
    begin
       return Mul ((A, B));
    end "*";
+
+   --  Wraps Z3_mk_div
+   function Div (A, B : Ast) return Ast is
+      Result : Ast;
+      Ctx    : constant Context_Ptr := A.Ctx;
+   begin
+      Result.Ctx := Ctx;
+      Result.Raw := Z3_mk_div (Ctx.Raw, A.Raw, B.Raw);
+      return Result;
+   end Div;
+
+   function "/" (A, B : Ast) return Ast is
+   begin
+      return Div (A, B);
+   end "/";
 
    function LAnd (Args : Ast_Array) return Ast is
       C_Array : Z3_ast_array (0 .. Args'Length - 1);

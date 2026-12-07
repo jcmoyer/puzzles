@@ -45,6 +45,16 @@ package body Advent.Z3.Thick.Vectors is
       return Result;
    end "=";
 
+   function "/" (A : Vector; B : Ast) return Vector is
+      Result : Vector (A.Count);
+   begin
+      Result.Ctx := A.Ctx;
+      for I in 1 .. A.Count loop
+         Result (I) := A (I) / B;
+      end loop;
+      return Result;
+   end "/";
+
    function ">" (A, B : Vector) return Ast is
       Result : Ast := A (1) > B (1);
    begin
@@ -88,6 +98,22 @@ package body Advent.Z3.Thick.Vectors is
 
       return Result;
    end Consts;
+
+   function Real_Consts (Ctx : aliased in out Context; Name : String; Count : Natural) return Vector is
+      use Ada.Strings;
+      use Ada.Strings.Fixed;
+
+      Result : Vector (Count);
+
+   begin
+      Result.Ctx := Ctx'Unchecked_Access;
+
+      for I in 1 .. Count loop
+         Result.Elements (I) := Ctx.Real (Name & Trim (I'Image, Left));
+      end loop;
+
+      return Result;
+   end Real_Consts;
 
    function Sum (Vec : Vector) return Ast is
    begin
