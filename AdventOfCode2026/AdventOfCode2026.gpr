@@ -16,7 +16,9 @@ project AdventOfCode2026 is
        "day05.adb",
        "day06.adb",
        "day07.adb",
-       "day08.adb"
+       "day08.adb",
+       --"day09.adb",
+       "day10.adb"
     );
 
     Common_Switches := ("-gnaty", "-g", "-gnatwa", "-gnatyM99", "-gnaty-s");
