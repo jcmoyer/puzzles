@@ -1,3 +1,4 @@
+with Ada.Containers;
 with Ada.Containers.Vectors;
 
 generic
@@ -31,9 +32,10 @@ package Advent.Intervals is
    function Contains (R, Enclosed : Interval) return Boolean;
 
    function Overlaps (A, B : Interval) return Boolean;
+   function Adjacent (A, B : Interval) return Boolean;
 
    function Merge (A, B : Interval) return Interval
-   with Pre => Overlaps (A, B);
+   with Pre => Overlaps (A, B) or Adjacent (A, B);
 
    function Intersect (A, B : Interval) return Interval;
 
@@ -48,15 +50,21 @@ package Advent.Intervals is
    procedure Reduce (M : in out Multi_Interval);
    procedure Insert (M : in out Multi_Interval; R : Interval);
    procedure Insert (M : in out Multi_Interval; R : Multi_Interval);
+   procedure Delete (M : in out Multi_Interval; R : Interval);
    procedure Delete (M : in out Multi_Interval; R : Interval; Deleted : out Multi_Interval);
    procedure Translate (M : in out Multi_Interval; Amount : Element_Type);
    procedure Translate (M : in out Multi_Interval; Span : Interval; Amount : Element_Type);
+   procedure Negate (M : in out Multi_Interval);
    function First (M : Multi_Interval) return Element_Type;
    function Contains (M : Multi_Interval; Value : Element_Type) return Boolean;
 
    --  Returns the sum of all lengths of intervals contained within the
    --  multi-interval.
    function Count (M : Multi_Interval) return Element_Type;
+
+   function First_Index (M : Multi_Interval) return Positive;
+   function Last_Index (M : Multi_Interval) return Natural;
+   function Element (M : Multi_Interval; I : Positive) return Interval;
 
 private
    package Interval_Vectors is new

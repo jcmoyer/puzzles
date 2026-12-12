@@ -33,6 +33,9 @@ package body Advent.Intervals is
        or else Contains (B, First (A))
        or else Contains (B, Last (A)));
 
+   function Adjacent (A, B : Interval) return Boolean
+   is (A.Max + 1 = B.Min or else B.Max + 1 = A.Min);
+
    function Merge (A, B : Interval) return Interval
    is (Min => Element_Type'Min (A.Min, B.Min), Max => Element_Type'Max (A.Max, B.Max));
 
@@ -61,31 +64,36 @@ package body Advent.Intervals is
       end return;
    end Copy;
 
-   --  Ported from https://github.com/jcmoyer/puzzles/blob/e3a9ef6ef68fa71fd87942bfd283351cf6497f3b/AdventOfCode2022/src/day15.zig#L15-L36
-   --  Can probably be significantly optimized.
    procedure Reduce (M : in out Multi_Interval) is
       use type Ada.Containers.Count_Type;
 
-      Last_Size : Ada.Containers.Count_Type := 0;
-      I, J      : Integer;
+      function Less_By_Min (A, B : Interval) return Boolean
+      is (A.Min < B.Min);
+
+      package Interval_Sorting is new Interval_Vectors.Generic_Sorting ("<" => Less_By_Min);
+
+      I            : Integer;
+      Current      : Interval;
+      New_Interval : Multi_Interval;
    begin
-      while M.Children.Length /= Last_Size loop
-         Last_Size := M.Children.Length;
-         I := M.Children.First_Index;
-         while I <= M.Children.Last_Index loop
-            J := I + 1;
-            while J <= M.Children.Last_Index loop
-               if Overlaps (M.Children (I), M.Children (J)) then
-                  M.Children.Replace_Element (I, Merge (M.Children (I), M.Children (J)));
-                  M.Children.Swap (J, M.Children.Last_Index);
-                  M.Children.Delete_Last;
-               else
-                  J := J + 1;
-               end if;
-            end loop;
-            I := I + 1;
-         end loop;
+      Interval_Sorting.Sort (M.Children);
+
+      --  often new length will be 0 or 1 less
+      New_Interval.Children.Reserve_Capacity (M.Children.Capacity);
+
+      Current := M.Children.First_Element;
+      I := M.Children.First_Index + 1;
+      while I <= M.Children.Last_Index loop
+         if Overlaps (Current, M.Children (I)) or else Adjacent (Current, M.Children (I)) then
+            Current := Merge (Current, M.Children (I));
+         else
+            New_Interval.Children.Append (Current);
+            Current := M.Children (I);
+         end if;
+         I := I + 1;
       end loop;
+      New_Interval.Children.Append (Current);
+      M := New_Interval;
    end Reduce;
 
    procedure Insert (M : in out Multi_Interval; R : Interval) is
@@ -102,14 +110,21 @@ package body Advent.Intervals is
       Reduce (M);
    end Insert;
 
-   procedure Delete (M : in out Multi_Interval; R : Interval; Deleted : out Multi_Interval) is
+   procedure Delete_Impl
+     (M                : in out Multi_Interval;
+      R                : Interval;
+      Deleted          : out Multi_Interval;
+      Preserve_Deleted : Boolean)
+   is
       I : Integer := M.Children.First_Index;
    begin
       while I <= M.Children.Last_Index loop
          if Contains (R, M.Children (I)) then
             --  Child is entirely contained within R; swap-remove and look for
             --  others since R might have been larger than this interval.
-            Insert (Deleted, M.Children (I));
+            if Preserve_Deleted then
+               Insert (Deleted, M.Children (I));
+            end if;
             M.Children.Swap (I, M.Children.Last_Index);
             M.Children.Delete_Last;
          elsif Contains (M.Children (I), R) then
@@ -122,7 +137,9 @@ package body Advent.Intervals is
                Left  : constant Interval := (Min => M.Children (I).Min, Max => First (R) - 1);
                Right : constant Interval := (Min => Last (R) + 1, Max => M.Children (I).Max);
             begin
-               Insert (Deleted, R);
+               if Preserve_Deleted then
+                  Insert (Deleted, R);
+               end if;
                M.Children.Swap (I, M.Children.Last_Index);
                M.Children.Delete_Last;
                if Length (Left) > 0 then
@@ -135,7 +152,9 @@ package body Advent.Intervals is
             return;
          elsif Overlaps (R, M.Children (I)) then
             --  R chops off one side of the interval.
-            Insert (Deleted, Intersect (R, M.Children (I)));
+            if Preserve_Deleted then
+               Insert (Deleted, Intersect (R, M.Children (I)));
+            end if;
             if Contains (R, M.Children (I).Min) then
                --  Left side
                M.Children.Replace_Element (I, (Min => R.Max + 1, Max => M.Children (I).Max));
@@ -149,6 +168,18 @@ package body Advent.Intervals is
             I := I + 1;
          end if;
       end loop;
+   end Delete_Impl;
+
+   procedure Delete (M : in out Multi_Interval; R : Interval) is
+      Unused : Multi_Interval;
+   begin
+      Delete_Impl (M, R, Unused, Preserve_Deleted => False);
+   end Delete;
+
+   procedure Delete (M : in out Multi_Interval; R : Interval; Deleted : out Multi_Interval) is
+      I : Integer := M.Children.First_Index;
+   begin
+      Delete_Impl (M, R, Deleted, Preserve_Deleted => True);
    end Delete;
 
    procedure Translate (M : in out Multi_Interval; Amount : Element_Type) is
@@ -184,6 +215,15 @@ package body Advent.Intervals is
       Insert (M, New_Children);
    end Translate;
 
+   procedure Negate (M : in out Multi_Interval) is
+   begin
+      for C of M.Children loop
+         --  important to do this assignment all at once since the
+         --  fields depend on each other
+         C := Interval'(Min => -C.Max, Max => -C.Min);
+      end loop;
+   end Negate;
+
    function First (M : Multi_Interval) return Element_Type is
       Result : Element_Type := Element_Type'Last;
    begin
@@ -211,5 +251,12 @@ package body Advent.Intervals is
       end loop;
       return Result;
    end Count;
+
+   function First_Index (M : Multi_Interval) return Positive
+   is (M.Children.First_Index);
+   function Last_Index (M : Multi_Interval) return Natural
+   is (Natural (M.Children.Last_Index));
+   function Element (M : Multi_Interval; I : Positive) return Interval
+   is (M.Children.Element (I));
 
 end Advent.Intervals;
