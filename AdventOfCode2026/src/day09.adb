@@ -570,8 +570,6 @@ procedure Day09 is
                                  Write (S.Buffer, O, P);
                                  Repairs := Repairs + 1;
                                  Any_Changed := True;
-                                 --  avoid tamper check
-                                 Openings := S.Islands (I).Openings;
                                  exit Process_Openings;
                               end if;
                            end loop;
