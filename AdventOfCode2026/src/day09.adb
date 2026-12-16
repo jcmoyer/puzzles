@@ -713,11 +713,13 @@ procedure Day09 is
          begin
             loop
                R0 := Resolve_Obvious_Loops (Cur);
-               Put_Line (Standard_Error, "Loop repairs:  " & R0'Image);
                R1 := Resolve_Joinable_Islands (Cur);
-               Put_Line (Standard_Error, "Island merges: " & R1'Image);
                R2 := Resolve_Unambiguous_Growth (Cur);
-               Put_Line (Standard_Error, "Island growth: " & R2'Image);
+               if Verbose then
+                  Put_Line (Standard_Error, "Loop repairs:  " & R0'Image);
+                  Put_Line (Standard_Error, "Island merges: " & R1'Image);
+                  Put_Line (Standard_Error, "Island growth: " & R2'Image);
+               end if;
                exit when R0 + R1 + R2 = 0;
             end loop;
          end;
