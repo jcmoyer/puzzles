@@ -14,7 +14,8 @@ project Tests is
         "test_linked_deques.adb",
         "test_scanner.adb",
         "test_integer_parsers.adb",
-        "test_vector_math.adb"
+        "test_vector_math.adb",
+        "test_flat_hash_sets.adb"
     );
 
     Common_Switches := ("-gnaty", "-g", "-gnatwa", "-gnatyM99");
