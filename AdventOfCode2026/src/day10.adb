@@ -10,6 +10,7 @@ with Advent.Containers.Priority_Queues;
 with Ada.Containers;
 with Ada.Containers.Hashed_Maps;
 with Ada.Containers.Hashed_Sets;
+with Advent.Containers.Linked_Deques;
 
 procedure Day10 is
    subtype String_Vector is Advent.Containers.String_Vectors.Vector;
@@ -23,6 +24,10 @@ procedure Day10 is
         Hash                => Hash,
         Equivalent_Elements => "=",
         "="                 => "=");
+
+   type Distance_Map is array (Positive range <>, Positive range <>) of Natural;
+
+   type Distance_Map_Ptr is access all Distance_Map;
 
    package Tilemap_Vectors is new
      Ada.Containers.Indefinite_Vectors (Index_Type => Positive, Element_Type => Char_Matrix);
@@ -77,6 +82,17 @@ procedure Day10 is
       end loop;
    end Render_Map;
 
+   procedure Gather_Shelters (M : Char_Matrix; V : in out Vec2_Vectors.Vector) is
+   begin
+      for I in M'Range (1) loop
+         for J in M'Range (2) loop
+            if M (I, J) = 'S' then
+               V.Append (Vec2'(I, J));
+            end if;
+         end loop;
+      end loop;
+   end Gather_Shelters;
+
    procedure Gather_Robots (M : Char_Matrix; V : in out Vec2_Vectors.Vector) is
    begin
       for I in M'Range (1) loop
@@ -93,39 +109,79 @@ procedure Day10 is
 
    No_Path : exception;
 
-   function Find_Pathable_Goal (M : Char_Matrix; Start : Vec2) return Vec2 is
-      Search  : Vec2_Vectors.Vector;
-      Pos     : Vec2;
-      Visited : Vec2_Sets.Set;
-   begin
-      Search.Append (Start);
-      while not Search.Is_Empty loop
-         Pos := Search.Last_Element;
-         Search.Delete_Last;
-         if Element (M, Pos) = 'S' then
-            return Pos;
-         end if;
-         if not Visited.Contains (Pos) then
-            Visited.Include (Pos);
-            for D in Cardinal_Direction loop
-               if Is_Pathable (Element (M, Pos + To_Vector (D))) then
-                  Search.Append (Pos + To_Vector (D));
-               end if;
-            end loop;
-         end if;
-      end loop;
-      raise No_Path with "no path from " & Image (Start) & " to 'S'";
-   end Find_Pathable_Goal;
+   type Pathing_Info is record
+      Starts, Goals : Vec2_Vectors.Vector;
+      Distances     : Distance_Map_Ptr;
+   end record;
 
-   function Find_Min_Steps (M : Char_Matrix; Starts, Goals : Vec2_Vectors.Vector) return Natural is
-      function Max_Manhattan (A, B : Vec2_Vectors.Vector) return Natural is
+   function Build_Pathing_Info (M : Char_Matrix) return Pathing_Info is
+      type Path_State is record
+         Pos   : Vec2;
+         Steps : Natural;
+      end record;
+
+      pragma Warnings (Off, "2 ** 64 may have been intended here");
+      type Block_Index is mod 64;
+      pragma Warnings (On, "2 ** 64 may have been intended here");
+
+      package Path_State_Deques is new
+        Advent.Containers.Linked_Deques (Block_Index => Block_Index, Element_Type => Path_State);
+
+      Info : Pathing_Info;
+
+      procedure Bfs_Goal_To_Start (Id : Positive) is
+         Search  : Path_State_Deques.Deque;
+         Cur     : Path_State;
+         Visited : Vec2_Sets.Set;
+         Found   : Boolean := False;
+      begin
+         Search.Push_Back (Path_State'(Pos => Info.Goals (Id), Steps => 0));
+         while not Search.Empty loop
+            Search.Pop_Front (Cur);
+            if Element (M, Cur.Pos) = '@' then
+               Info.Starts (Id) := Cur.Pos;
+               Found := True;
+            elsif Element (M, Cur.Pos) = 'S' then
+               Info.Goals (Id) := Cur.Pos;
+            end if;
+            if not Visited.Contains (Cur.Pos) then
+               Visited.Include (Cur.Pos);
+               Info.Distances (Cur.Pos (X), Cur.Pos (Y)) := Cur.Steps;
+               for D in Cardinal_Direction loop
+                  if Is_Pathable (Element (M, Cur.Pos + To_Vector (D))) then
+                     Search.Push_Back
+                       (Path_State'(Pos => Cur.Pos + To_Vector (D), Steps => Cur.Steps + 1));
+                  end if;
+               end loop;
+            end if;
+         end loop;
+         if not Found then
+            raise No_Path with "no path from " & Image (Info.Goals (Id)) & " to robot";
+         end if;
+      end Bfs_Goal_To_Start;
+   begin
+      Gather_Shelters (M, Info.Goals);
+      Info.Starts.Set_Length (Info.Goals.Length);
+
+      Info.Distances := new Distance_Map (M'Range (1), M'Range (2));
+      Info.Distances.all := (others => (others => Natural'Last));
+
+      for Id in Info.Goals.First_Index .. Info.Goals.Last_Index loop
+         Bfs_Goal_To_Start (Id);
+      end loop;
+
+      return Info;
+   end Build_Pathing_Info;
+
+   function Find_Min_Steps (M : Char_Matrix; Info : Pathing_Info) return Natural is
+      function Max_To_Goal (A : Vec2_Vectors.Vector) return Natural is
          Result : Natural := 0;
       begin
          for I in A.First_Index .. A.Last_Index loop
-            Result := Natural'Max (Result, Manhattan (A (I), B (I)));
+            Result := Natural'Max (Result, Info.Distances (A (I) (X), A (I) (Y)));
          end loop;
          return Result;
-      end Max_Manhattan;
+      end Max_To_Goal;
 
       type Search_State is record
          Positions : Vec2_Vectors.Vector;
@@ -196,7 +252,7 @@ procedure Day10 is
                   New_State.Positions (I) := New_State.Positions (I) + To_Vector (D);
                end if;
             end loop;
-            New_State.Fscore := New_Steps + Max_Manhattan (New_State.Positions, Goals);
+            New_State.Fscore := New_Steps + Max_To_Goal (New_State.Positions);
 
             if New_Steps < Get_Or_Max (Scores, New_State.Positions) then
                Scores.Include (New_State.Positions, New_Steps);
@@ -209,12 +265,13 @@ procedure Day10 is
       Cur   : Search_State;
       Steps : Step_Maps.Map;
    begin
-      Q.Enqueue (Search_State'(Positions => Starts.Copy, Fscore => Max_Manhattan (Starts, Goals)));
-      Steps.Include (Starts, 0);
+      Q.Enqueue
+        (Search_State'(Positions => Info.Starts.Copy, Fscore => Max_To_Goal (Info.Starts)));
+      Steps.Include (Info.Starts, 0);
 
       while Q.Length > 0 loop
          Q.Dequeue (Cur);
-         if Cur.Positions = Goals then
+         if Cur.Positions = Info.Goals then
             return Steps.Element (Cur.Positions);
          end if;
          Push_Next_States (Q, Cur, Steps);
@@ -224,37 +281,26 @@ procedure Day10 is
    end Find_Min_Steps;
 
    Tilemaps : constant Tilemap_Vectors.Vector := Read_Tilemaps (Ada.Command_Line.Argument (1));
-   Robots   : Vec2_Vectors.Vector;
-   Goals    : Vec2_Vectors.Vector;
-
-   Single_Robot : Vec2_Vectors.Vector;
-   Single_Goal  : Vec2_Vectors.Vector;
 
    Single_Score : Long_Long_Integer;
    P1, P2       : Long_Long_Integer := 1;
+   Info         : Pathing_Info;
 
 begin
    for T of Tilemaps loop
       Render_Map (T);
 
-      Robots.Clear;
-      Goals.Clear;
-      Gather_Robots (T, Robots);
+      Info := Build_Pathing_Info (T);
 
       Single_Score := 0;
-      for R of Robots loop
-         Goals.Append (Find_Pathable_Goal (T, R));
-         Put_Line (Standard_Error, Image (R) & " to " & Image (Goals.Last_Element));
-
-         Single_Robot.Clear;
-         Single_Goal.Clear;
-         Single_Robot.Append (R);
-         Single_Goal.Append (Goals.Last_Element);
+      for Id in Info.Starts.First_Index .. Info.Starts.Last_Index loop
+         Put_Line (Standard_Error, Image (Info.Starts (Id)) & " to " & Image (Info.Goals (Id)));
          Single_Score :=
-           Single_Score + Long_Long_Integer (Find_Min_Steps (T, Single_Robot, Single_Goal));
+           Single_Score
+           + Long_Long_Integer (Info.Distances (Info.Starts (Id) (X), Info.Starts (Id) (Y)));
       end loop;
       P1 := P1 * Single_Score;
-      P2 := P2 * Long_Long_Integer (Find_Min_Steps (T, Robots, Goals));
+      P2 := P2 * Long_Long_Integer (Find_Min_Steps (T, Info));
    end loop;
    Solution (P1);
    Solution (P2);
